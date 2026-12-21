@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Private Gift — For Anjjali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream-bg: #faf5ef;
+      --pink-card: #ff2d78;
+      --dark-plum: #211026;
+      --deep-wine: #321836;
+      --gold-amber: #e29d47;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+      background: #140a18;
+      color: #fff;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      margin: 0 auto;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Top Controls (Back & Mute) */
+    .top-bar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .pill-btn {
+      pointer-events: auto;
+      background: rgba(45, 30, 48, 0.68);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(45, 30, 48, 0.68);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Screen Base */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(1.03);
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    #starCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ---------------- SCREEN 1: PIN LOCK ---------------- */
+    #screen-pin {
+      background: var(--cream-bg);
+      color: #2b1e23;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .private-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      color: #d97a54;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .pin-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: #2c1d24;
+      margin-bottom: 10px;
+    }
+
+    .pin-sub {
+      font-size: 14.5px;
+      color: #6e5d64;
+      line-height: 1.45;
+      max-width: 260px;
+      margin-bottom: 28px;
+    }
+
+    .pin-boxes {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .pin-box {
+      width: 56px;
+      height: 64px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid #eadad1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #2c1d24;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      transition: all 0.2s ease;
+    }
+
+    .pin-box.active-box {
+      border-color: #2c1d24;
+      transform: translateY(-2px);
+    }
+
+    .pin-box.filled {
+      border-color: #e66a8c;
+      background: #fff9fb;
+    }
+
+    .pin-boxes.shake {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    .pin-hint {
+      font-size: 13px;
+      color: #8a7880;
+      margin-bottom: 24px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 290px;
+    }
+
+    .key {
+      background: #fff;
+      border: 1px solid #ece0d9;
+      border-radius: 14px;
+      height: 50px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #2c1d24;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      transition: background 0.1s, transform 0.1s;
+    }
+
+    .key:active {
+      background: #f3e6df;
+      transform: scale(0.95);
+    }
+
+    .key.action-key {
+      font-size: 15px;
+      color: #8a7880;
+      background: #f5ede8;
+    }
+
+    /* ---------------- SCREEN 2: 3D HEART + BOW & ARROW ---------------- */
+    #screen-bow {
+      background: radial-gradient(circle at 50% 34%, #fff7f4 0%, #fde2d7 62%, #f7cbbe 100%);
+      color: #9e4b63;
+      padding: 0;
+    }
+
+    .bow-caption {
+      position: absolute;
+      top: 76px;
+      width: 100%;
+      text-align: center;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 16px;
+      color: #a84d67;
+      letter-spacing: 0.4px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .pull-hint {
+      position: absolute;
+      bottom: 44px;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      color: #b56576;
+      text-transform: uppercase;
+      z-index: 10;
+      pointer-events: none;
+      animation: pulseText 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    #bowCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    /* ---------------- SCREEN 3: MAKE A WISH CARD ---------------- */
+    #screen-wish {
+      background: linear-gradient(180deg, #1b0d20 0%, #2b1331 100%);
+      padding: 72px 18px 28px;
+    }
+
+    .pink-wish-card {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      background-color: #ff1e6e;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, #ff4788 0%, #e6125d 100%);
+      background-size: 34px 34px, 34px 34px, 100% 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(255, 30, 110, 0.35);
+      padding: 24px;
+      cursor: pointer;
+    }
+
+    .wish-small {
+      font-style: italic;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .wish-big {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.08;
+      color: #fff;
+      text-shadow: 0 6px 18px rgba(140, 0, 50, 0.35);
+      animation: popIn 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ---------------- SCREEN 4: 3D HEART TREE ---------------- */
+    #screen-tree {
+      background: radial-gradient(circle at 50% 25%, #fff9f2 0%, #fde5d6 60%, #f8d1c0 100%);
+      padding: 0;
+      color: #6b2d42;
+      cursor: pointer;
+    }
+
+    #treeCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tree-overlay {
+      position: absolute;
+      bottom: 82px;
+      left: 24px;
+      right: 24px;
+      z-index: 10;
+      text-align: left;
+      pointer-events: none;
+    }
+
+    .tree-eyebrow {
+      font-style: italic;
+      font-weight: 700;
+      font-size: 14px;
+      color: #82495a;
+      margin-bottom: 4px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.7s ease;
+    }
+
+    .tree-heading {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #d91e5b;
+      text-shadow: 0 2px 12px rgba(255, 255, 255, 0.85);
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.7s ease 0.2s;
+    }
+
+    .tree-age {
+      font-style: italic;
+      font-weight: 700;
+      font-size: 15px;
+      color: #7d4456;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.7s ease 0.45s;
+    }
+
+    .tree-overlay.revealed .tree-eyebrow,
+    .tree-overlay.revealed .tree-heading,
+    .tree-overlay.revealed .tree-age {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tap-continue {
+      position: absolute;
+      bottom: 26px;
+      width: 100%;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #9e6576;
+      letter-spacing: 0.5px;
+      opacity: 0;
+      transition: opacity 0.6s ease 0.8s;
+      z-index: 10;
+    }
+
+    .tap-continue.show {
+      opacity: 1;
+      animation: pulseText 1.8s infinite;
+    }
+
+    /* ---------------- SCREEN 5: CAKE BAKING & KNIFE CUTTING ---------------- */
+    #screen-cake {
+      background: radial-gradient(circle at 50% 45%, #3c1c42 0%, #1d0e22 100%);
+      text-align: center;
+      justify-content: space-between;
+      padding: 84px 24px 44px;
+    }
+
+    .cake-header {
+      font-size: 23px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+
+    .cake-stage {
+      position: relative;
+      width: 280px;
+      height: 270px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    #cakeCanvas {
+      width: 280px;
+      height: 270px;
+      display: block;
+    }
+
+    .cake-status-wrap {
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .cake-bday-text {
+      font-family: 'Caveat', cursive;
+      font-size: 30px;
+      font-weight: 700;
+      color: #ffbe44;
+      min-height: 36px;
+      text-shadow: 0 2px 10px rgba(255, 190, 68, 0.35);
+    }
+
+    .cake-subtext {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e4cde8;
+    }
+
+    .cut-instruction {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffd166;
+      animation: bounceHoriz 1.4s infinite ease-in-out;
+    }
+
+    @keyframes bounceHoriz {
+      0%, 100% { transform: translateX(-4px); }
+      50% { transform: translateX(4px); }
+    }
+
+    /* ---------------- SCREEN 6: POP THE BALLOONS (SMOOTH ENTRANCE) ---------------- */
+    #screen-balloons {
+      background: radial-gradient(circle at 50% 25%, #3d1d44 0%, #1c0e21 100%);
+      justify-content: flex-start;
+      padding: 76px 20px 24px;
+      overflow-y: auto;
+    }
+
+    .balloons-title {
+      font-size: 25px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .balloons-sub {
+      font-size: 13.5px;
+      color: #d6bfd9;
+      text-align: center;
+      max-width: 300px;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .balloon-sky {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .balloon-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(150px) scale(0.7);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .balloon-wrap.entered {
+      animation: balloonRiseIn 0.95s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+    }
+
+    @keyframes balloonRiseIn {
+      0% {
+        opacity: 0;
+        transform: translateY(150px) scale(0.65) rotate(-8deg);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-10px) scale(1.04) rotate(3deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0px) scale(1) rotate(0deg);
+      }
+    }
+
+    .balloon-body {
+      position: relative;
+      width: 54px;
+      height: 68px;
+      border-radius: 50% 50% 48% 48% / 42% 42% 58% 58%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.95);
+      box-shadow:
+        inset -7px -9px 14px rgba(0, 0, 0, 0.25),
+        inset 6px 7px 12px rgba(255, 255, 255, 0.5),
+        0 12px 22px rgba(0, 0, 0, 0.35);
+      animation: floatSway 3.1s ease-in-out infinite;
+    }
+
+    /* Glossy reflection dot on balloon */
+    .balloon-body::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 11px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      transform: rotate(-28deg);
+    }
+
+    /* Balloon knot */
+    .balloon-body::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 6px;
+      background: inherit;
+      clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+    }
+
+    .balloon-string {
+      width: 16px;
+      height: 42px;
+      margin-top: 3px;
+      animation: stringWave 3.1s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    @keyframes floatSway {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-13px) rotate(3deg); }
+    }
+
+    @keyframes stringWave {
+      0%, 100% { transform: rotate(4deg); }
+      50% { transform: rotate(-4deg); }
+    }
+
+    .balloon-wrap:nth-child(1) { margin-top: -12px; }
+    .balloon-wrap:nth-child(2) { margin-top: 16px; }
+    .balloon-wrap:nth-child(3) { margin-top: -18px; }
+    .balloon-wrap:nth-child(4) { margin-top: 14px; }
+    .balloon-wrap:nth-child(5) { margin-top: -6px; }
+
+    .balloon-wrap:nth-child(1) .balloon-body { background: radial-gradient(circle at 32% 28%, #ff85b3, #e61e68); animation-delay: 0s; }
+    .balloon-wrap:nth-child(2) .balloon-body { background: radial-gradient(circle at 32% 28%, #ffe07d, #e09214); animation-delay: 0.45s; }
+    .balloon-wrap:nth-child(3) .balloon-body { background: radial-gradient(circle at 32% 28%, #d494ff, #7a26c4); animation-delay: 0.9s; }
+    .balloon-wrap:nth-child(4) .balloon-body { background: radial-gradient(circle at 32% 28%, #69d8ff, #1786b5); animation-delay: 0.25s; }
+    .balloon-wrap:nth-child(5) .balloon-body { background: radial-gradient(circle at 32% 28%, #ffaa85, #e6562e); animation-delay: 0.7s; }
+
+    .balloon-wrap.popped {
+      transform: scale(1.65) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+      transition: transform 0.22s ease-out, opacity 0.22s ease-out !important;
+    }
+
+    .reasons-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .reason-card {
+      background: rgba(44, 22, 48, 0.88);
+      border-radius: 16px;
+      padding: 11px 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      animation: slideUpCard 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reason-card.unlocked {
+      display: flex;
+    }
+
+    .reason-card[data-idx="0"] { border-color: rgba(255, 92, 147, 0.65); }
+    .reason-card[data-idx="1"] { border-color: rgba(255, 209, 102, 0.65); }
+    .reason-card[data-idx="2"] { border-color: rgba(199, 125, 255, 0.65); }
+    .reason-card[data-idx="3"] { border-color: rgba(76, 201, 240, 0.65); }
+    .reason-card[data-idx="4"] { border-color: rgba(255, 151, 112, 0.65); }
+
+    @keyframes slideUpCard {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .reason-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 180, 100, 0.16);
+      color: #ffbe6b;
+      margin-bottom: 4px;
+    }
+
+    .reason-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .reason-sparkle {
+      font-size: 18px;
+      margin-left: 10px;
+    }
+
+    /* ---------------- SCREEN 7: ENVELOPE ---------------- */
+    #screen-envelope {
+      background: radial-gradient(circle at 50% 35%, #3d1d44 0%, #1c0e21 100%);
+      text-align: center;
+    }
+
+    .env-heading {
+      font-size: 25px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .env-sub {
+      font-size: 14px;
+      color: #d6bfd9;
+      margin-bottom: 34px;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 290px;
+      height: 195px;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: scale(1.03);
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #d89038, #b67022);
+      border-radius: 10px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .env-letter-peek {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      height: 165px;
+      background: #fdf6ea;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 18px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .envelope-wrapper.opened .env-letter-peek {
+      transform: translateY(-78px);
+    }
+
+    .env-flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 145px solid transparent;
+      border-right: 145px solid transparent;
+      border-top: 106px solid #e6a049;
+      transform-origin: top;
+      transition: transform 0.5s ease;
+      z-index: 4;
+    }
+
+    .envelope-wrapper.opened .env-flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-pocket::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      border-left: 145px solid #cf8631;
+      border-top: 98px solid transparent;
+      border-bottom: 97px solid #c57c29;
+      border-radius: 0 0 0 10px;
+    }
+
+    .env-pocket::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      border-right: 145px solid #cb822d;
+      border-top: 98px solid transparent;
+      border-bottom: 97px solid #c57c29;
+      border-radius: 0 0 10px 0;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f5b96b, #c97d28);
+      border: 2px solid rgba(255, 240, 210, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff6e6;
+      z-index: 5;
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+    }
+
+    /* ---------------- SCREEN 8: LETTER NOTE ---------------- */
+    #screen-note {
+      background: radial-gradient(circle at 50% 35%, #3d1d44 0%, #1c0e21 100%);
+      padding: 74px 22px 28px;
+    }
+
+    .paper-card {
+      position: relative;
+      width: 100%;
+      background-color: #fdf6e7;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 29px,
+        rgba(214, 184, 146, 0.38) 30px
+      );
+      border-radius: 18px;
+      padding: 26px 22px 28px;
+      color: #4a3525;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 22px;
+      animation: popIn 0.55s ease;
+    }
+
+    .note-salutation {
+      font-family: 'Caveat', cursive;
+      font-size: 28px;
+      font-weight: 700;
+      color: #b86b28;
+      margin-bottom: 12px;
+    }
+
+    .note-body {
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      line-height: 30px;
+      color: #47362b;
+      margin-bottom: 16px;
+    }
+
+    .note-sign {
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      font-weight: 700;
+      color: #b86b28;
+      text-align: right;
+      line-height: 1.25;
+    }
+
+    .note-cake-badge {
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f6b951;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    }
+
+    .cta-btn {
+      width: 100%;
+      max-width: 280px;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff5e62 0%, #ff9966 100%);
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 110, 95, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ---------------- SCREEN 9: PHOTO FRAME (NO UPLOAD OPTION) ---------------- */
+    #screen-photo {
+      background: radial-gradient(circle at 50% 35%, #3d1d44 0%, #1c0e21 100%);
+      padding: 74px 24px 28px;
+    }
+
+    .bunting-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      margin-bottom: 18px;
+    }
+
+    .bunting-flags {
+      position: absolute;
+      top: -10px;
+      left: -8px;
+      right: -8px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .flag {
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 22px solid #ffbe0b;
+    }
+    .flag:nth-child(2n) { border-top-color: #fb5607; }
+    .flag:nth-child(3n) { border-top-color: #06d6a0; }
+    .flag:nth-child(4n) { border-top-color: #ff4d8d; }
+    .flag:nth-child(5n) { border-top-color: #8338ec; }
+
+    .photo-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      overflow: hidden;
+      background: #2b1530;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .deco-balloon-left {
+      position: absolute;
+      left: -16px;
+      bottom: 28px;
+      width: 44px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff8fab, #fb6f92);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+      z-index: 6;
+    }
+
+    .deco-balloon-right {
+      position: absolute;
+      right: -16px;
+      bottom: 54px;
+      width: 44px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #48cae4, #0096c7);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+      z-index: 6;
+    }
+
+    .skip-link {
+      background: none;
+      border: none;
+      color: #d6bfd9;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    /* ---------------- SCREEN 10: FINALE + DIRECT VIDEO ---------------- */
+    #screen-finale {
+      background: radial-gradient(circle at 50% 30%, #421d49 0%, #1a0c1f 100%);
+      text-align: center;
+      padding: 72px 20px 26px;
+      justify-content: space-between;
+    }
+
+    .finale-title {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.4);
+    }
+
+    .finale-name {
+      font-family: 'Caveat', cursive;
+      font-size: 44px;
+      font-weight: 700;
+      color: #ffbe2e;
+      margin-top: -2px;
+    }
+
+    .cat-sticker {
+      font-size: 48px;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+      animation: bounceCat 2s infinite ease-in-out;
+      margin: 2px 0 6px;
+    }
+
+    @keyframes bounceCat {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+
+    .video-box {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      background: #000;
+    }
+
+    .video-box iframe,
+    .video-box video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: cover;
+    }
+
+    #bg-music-holder {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+      bottom: 0;
+      left: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="starCanvas"></canvas>
+
+  <div class="top-bar" id="topBar" style="display: none;">
+    <button class="pill-btn" id="backBtn">← Back</button>
+    <button class="icon-btn" id="muteBtn" title="Toggle Music">🔊</button>
+  </div>
+
+  <!-- SCREEN 1: PIN LOCK -->
+  <section class="screen active" id="screen-pin">
+    <div class="private-tag">A PRIVATE GIFT</div>
+    <h1 class="pin-title">For Anjjali</h1>
+    <p class="pin-sub">Ujjawal locked this gift. Enter the 4-digit PIN to open it.</p>
+
+    <div class="pin-boxes" id="pinBoxes">
+      <div class="pin-box active-box" id="box-0"></div>
+      <div class="pin-box" id="box-1"></div>
+      <div class="pin-box" id="box-2"></div>
+      <div class="pin-box" id="box-3"></div>
+    </div>
+
+    <div class="pin-hint" id="pinHint">Ask Ujjawal if you do not have it.</div>
+
+    <div class="keypad">
+      <button class="key" data-num="1">1</button>
+      <button class="key" data-num="2">2</button>
+      <button class="key" data-num="3">3</button>
+      <button class="key" data-num="4">4</button>
+      <button class="key" data-num="5">5</button>
+      <button class="key" data-num="6">6</button>
+      <button class="key" data-num="7">7</button>
+      <button class="key" data-num="8">8</button>
+      <button class="key" data-num="9">9</button>
+      <button class="key action-key" id="clearKey">Clear</button>
+      <button class="key" data-num="0">0</button>
+      <button class="key action-key" id="delKey">⌫</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: 3D HEART + BOW & ARROW -->
+  <section class="screen" id="screen-bow">
+    <div class="bow-caption">a little something, for you</div>
+    <canvas id="bowCanvas"></canvas>
+    <div class="pull-hint">PULL &amp; RELEASE</div>
+  </section>
+
+  <!-- SCREEN 3: MAKE A WISH CARD -->
+  <section class="screen" id="screen-wish">
+    <div class="pink-wish-card" id="wishCard">
+      <div class="wish-small">make a wish...</div>
+      <div class="wish-big">Happy<br>Birthday</div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: 3D HEART TREE -->
+  <section class="screen" id="screen-tree">
+    <canvas id="treeCanvas"></canvas>
+    <div class="tree-overlay" id="treeOverlay">
+      <div class="tree-eyebrow">it's officially your day</div>
+      <div class="tree-heading">Happy Birthday,<br>Anjjali</div>
+      <div class="tree-age">and just like that, you're turning 22 ✨</div>
+    </div>
+    <div class="tap-continue" id="treeTapHint">tap anywhere to continue</div>
+  </section>
+
+  <!-- SCREEN 5: CAKE BAKING & KNIFE CUTTING -->
+  <section class="screen" id="screen-cake">
+    <div class="cake-header">First things first 🎂</div>
+
+    <div class="cake-stage" id="cakeStage">
+      <canvas id="cakeCanvas" width="280" height="270"></canvas>
+    </div>
+
+    <div class="cake-status-wrap">
+      <div class="cake-bday-text" id="cakeBdayText"></div>
+      <div class="cake-subtext" id="cakeSubtext">Baking something sweet...</div>
+      <div class="cut-instruction" id="cutInstruction" style="display: none;">
+        🔪 Swipe knife across cake to cut!
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: POP THE BALLOONS -->
+  <section class="screen" id="screen-balloons">
+    <h2 class="balloons-title">Pop the balloons 🎈</h2>
+    <p class="balloons-sub">5 balloons. Each one holds a reason you're loved. Pop them all 🎈</p>
+
+    <div class="balloon-sky" id="balloonSky">
+      <div class="balloon-wrap" data-idx="0">
+        <div class="balloon-body">1</div>
+        <svg class="balloon-string" viewBox="0 0 20 45"><path d="M10,0 Q16,12 10,22 T10,44" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/></svg>
+      </div>
+      <div class="balloon-wrap" data-idx="1">
+        <div class="balloon-body">2</div>
+        <svg class="balloon-string" viewBox="0 0 20 45"><path d="M10,0 Q4,12 10,22 T10,44" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/></svg>
+      </div>
+      <div class="balloon-wrap" data-idx="2">
+        <div class="balloon-body">3</div>
+        <svg class="balloon-string" viewBox="0 0 20 45"><path d="M10,0 Q16,12 10,22 T10,44" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/></svg>
+      </div>
+      <div class="balloon-wrap" data-idx="3">
+        <div class="balloon-body">4</div>
+        <svg class="balloon-string" viewBox="0 0 20 45"><path d="M10,0 Q4,12 10,22 T10,44" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/></svg>
+      </div>
+      <div class="balloon-wrap" data-idx="4">
+        <div class="balloon-body">5</div>
+        <svg class="balloon-string" viewBox="0 0 20 45"><path d="M10,0 Q16,12 10,22 T10,44" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/></svg>
+      </div>
+    </div>
+
+    <div class="reasons-list" id="reasonsList">
+      <div class="reason-card" data-idx="0">
+        <div>
+          <div class="reason-badge">REASON NO.1 💖</div>
+          <div class="reason-text">Your laugh is my favourite sound</div>
+        </div>
+        <div class="reason-sparkle">✨</div>
+      </div>
+      <div class="reason-card" data-idx="1">
+        <div>
+          <div class="reason-badge">REASON NO.2 💖</div>
+          <div class="reason-text">You remember the little things I forget</div>
+        </div>
+        <div class="reason-sparkle">✨</div>
+      </div>
+      <div class="reason-card" data-idx="2">
+        <div>
+          <div class="reason-badge">REASON NO.3 💖</div>
+          <div class="reason-text">The world is kinder with you in it</div>
+        </div>
+        <div class="reason-sparkle">✨</div>
+      </div>
+      <div class="reason-card" data-idx="3">
+        <div>
+          <div class="reason-badge">REASON NO.4 💖</div>
+          <div class="reason-text">You make ordinary days feel special</div>
+        </div>
+        <div class="reason-sparkle">✨</div>
+      </div>
+      <div class="reason-card" data-idx="4">
+        <div>
+          <div class="reason-badge">REASON NO.5 💖</div>
+          <div class="reason-text">Every moment with you feels like home</div>
+        </div>
+        <div class="reason-sparkle">✨</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 7: ENVELOPE -->
+  <section class="screen" id="screen-envelope">
+    <h2 class="env-heading">One last thing, Anjjali...</h2>
+    <p class="env-sub">Ujjawal wrote you a letter.</p>
+
+    <div class="envelope-wrapper" id="envelopeBox">
+      <div class="env-back"></div>
+      <div class="env-letter-peek">
+        <span style="font-size: 22px;">🎂</span>
+        <div style="width: 60%; height: 4px; background: #e8d5b9; border-radius: 4px; margin-top: 10px;"></div>
+        <div style="width: 80%; height: 4px; background: #e8d5b9; border-radius: 4px; margin-top: 8px;"></div>
+      </div>
+      <div class="env-flap-top"></div>
+      <div class="env-pocket"></div>
+      <div class="wax-seal">A</div>
+    </div>
+  </section>
+
+  <!-- SCREEN 8: HANDWRITTEN NOTE -->
+  <section class="screen" id="screen-note">
+    <div class="paper-card">
+      <div class="note-salutation">Dear Anjjali,</div>
+      <div class="note-body">
+        I keep thinking about how lucky I got with you. You have seen me at my worst and stayed anyway, and I do not say thank you nearly enough for that.<br>
+        This year, I hope life is gentle with you...
+      </div>
+      <div class="note-sign">
+        With all my love,<br>
+        — Ujjawal
+      </div>
+      <div class="note-cake-badge">🎂</div>
+    </div>
+
+    <button class="cta-btn" id="noteContinueBtn">Continue</button>
+  </section>
+
+  <!-- SCREEN 9: PHOTO REVEAL (NO UPLOAD BUTTON) -->
+  <section class="screen" id="screen-photo">
+    <div class="bunting-wrap">
+      <div class="bunting-flags">
+        <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+        <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+        <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+      </div>
+
+      <div class="photo-card">
+        <!-- Fixed photo slot (no user upload button) -->
+        <img id="displayPhoto" src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=700&q=80" alt="Special Memory" />
+      </div>
+
+      <div class="deco-balloon-left"></div>
+      <div class="deco-balloon-right"></div>
+    </div>
+
+    <button class="skip-link" id="toFinaleBtn">Continue &rsaquo;</button>
+  </section>
+
+  <!-- SCREEN 10: GRAND FINALE + DIRECT EMBEDDED VIDEO -->
+  <section class="screen" id="screen-finale">
+    <div>
+      <div class="finale-title">HAPPY<br>BIRTHDAY</div>
+      <div class="finale-name">Anjjali!</div>
+      <div class="cat-sticker">🐱💐</div>
+    </div>
+
+    <div class="video-box" id="finaleVideoBox">
+      <iframe
+        id="finaleIframe"
+        src="https://www.youtube.com/embed/52PxdQk2LaA?rel=0&playsinline=1"
+        title="Birthday Finale Video"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <button class="pill-btn" id="replayBtn" style="margin-top: 8px;">↻ Watch Again</button>
+  </section>
+
+  <!-- Hidden Background Music Player (https://youtu.be/YfS3vOirFjo) -->
+  <div id="bg-music-holder">
+    <div id="yt-bg-player"></div>
+  </div>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+  /* ================= PLUMP 3D SYMMETRICAL HEART HELPER ================= */
+  function drawPlumpHeart(ctx, cx, cy, size, palette, glossy = true) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Classic plump, balanced heart path centered around (0, 0)
+    const s = size;
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.28);
+    ctx.bezierCurveTo(-s * 0.52, -s * 0.92, -s * 1.25, -s * 0.22, 0, s * 0.88);
+    ctx.moveTo(0, -s * 0.28);
+    ctx.bezierCurveTo(s * 0.52, -s * 0.92, s * 1.25, -s * 0.22, 0, s * 0.88);
+    ctx.closePath();
+
+    // 3D Radial Gradient Fill
+    const grad = ctx.createRadialGradient(-s * 0.28, -s * 0.35, s * 0.08, 0, s * 0.1, s * 1.15);
+    grad.addColorStop(0, palette[0]);
+    grad.addColorStop(0.55, palette[1]);
+    grad.addColorStop(1, palette[2]);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    if (glossy) {
+      // Soft glossy specular reflection on upper-left lobe
+      ctx.save();
+      ctx.translate(-s * 0.36, -s * 0.28);
+      ctx.rotate(-0.55);
+      const shine = ctx.createRadialGradient(0, 0, 1, 0, 0, s * 0.26);
+      shine.addColorStop(0, 'rgba(255, 255, 255, 0.82)');
+      shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = shine;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.26, s * 0.14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  /* ================= STATE & NAVIGATION ================= */
+  const SCREENS = [
+    'screen-pin',
+    'screen-bow',
+    'screen-wish',
+    'screen-tree',
+    'screen-cake',
+    'screen-balloons',
+    'screen-envelope',
+    'screen-note',
+    'screen-photo',
+    'screen-finale'
+  ];
+
+  let currentStep = 0;
+  let isMuted = false;
+  let bgPlayer = null;
+  let bgMusicStarted = false;
+
+  const topBar = document.getElementById('topBar');
+  const backBtn = document.getElementById('backBtn');
+  const muteBtn = document.getElementById('muteBtn');
+
+  function goToScreen(index) {
+    if (index < 0 || index >= SCREENS.length) return;
+    currentStep = index;
+
+    SCREENS.forEach((id, idx) => {
+      const el = document.getElementById(id);
+      if (idx === index) el.classList.add('active');
+      else el.classList.remove('active');
+    });
+
+    topBar.style.display = index === 0 ? 'none' : 'flex';
+
+    if (index === 1) initBowGame();
+    if (index === 2) {
+      startBgMusic();
+      setTimeout(() => {
+        if (currentStep === 2) goToScreen(3);
+      }, 2800);
+    }
+    if (index === 3) startHeartTree();
+    if (index === 4) startCakeSequence();
+    if (index === 5) triggerBalloonsEntrance();
+    if (index === 6) {
+      document.getElementById('envelopeBox').classList.remove('opened');
+    }
+    if (index === 9) {
+      if (bgPlayer && bgPlayer.pauseVideo) bgPlayer.pauseVideo();
+      const iframe = document.getElementById('finaleIframe');
+      iframe.src = 'https://www.youtube.com/embed/52PxdQk2LaA?autoplay=1&rel=0&playsinline=1';
+      spawnConfettiBurst(85);
+    } else {
+      if (bgMusicStarted && !isMuted && bgPlayer && bgPlayer.playVideo) {
+        bgPlayer.playVideo();
+      }
+    }
+  }
+
+  backBtn.addEventListener('click', () => {
+    if (currentStep > 0) goToScreen(currentStep - 1);
+  });
+
+  muteBtn.addEventListener('click', () => {
+    isMuted = !isMuted;
+    muteBtn.textContent = isMuted ? '🔇' : '🔊';
+    if (bgPlayer) {
+      if (isMuted) bgPlayer.mute();
+      else bgPlayer.unMute();
+    }
+  });
+
+  /* ================= YOUTUBE BACKGROUND MUSIC ================= */
+  function onYouTubeIframeAPIReady() {
+    bgPlayer = new YT.Player('yt-bg-player', {
+      height: '1',
+      width: '1',
+      videoId: 'YfS3vOirFjo',
+      playerVars: {
+        autoplay: 0,
+        loop: 1,
+        playlist: 'YfS3vOirFjo',
+        controls: 0
+      }
+    });
+  }
+
+  function startBgMusic() {
+    bgMusicStarted = true;
+    if (bgPlayer && bgPlayer.playVideo && !isMuted) {
+      bgPlayer.unMute();
+      bgPlayer.setVolume(75);
+      bgPlayer.playVideo();
+    }
+  }
+
+  /* ================= WEB AUDIO SYNTH ================= */
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playPopSound() {
+    if (isMuted) return;
+    ensureAudioCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(340, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(820, audioCtx.currentTime + 0.09);
+    gain.gain.setValueAtTime(0.24, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.11);
+  }
+
+  function playHappyBirthdayMelody() {
+    if (isMuted) return;
+    ensureAudioCtx();
+    if (bgPlayer && bgPlayer.setVolume) bgPlayer.setVolume(18);
+
+    const notes = [
+      [261.63, 0.25], [261.63, 0.25], [293.66, 0.5], [261.63, 0.5], [349.23, 0.5], [329.63, 0.9],
+      [261.63, 0.25], [261.63, 0.25], [293.66, 0.5], [261.63, 0.5], [392.00, 0.5], [349.23, 0.9],
+      [261.63, 0.25], [261.63, 0.25], [523.25, 0.5], [440.00, 0.5], [349.23, 0.5], [329.63, 0.5], [293.66, 0.8],
+      [466.16, 0.25], [466.16, 0.25], [440.00, 0.5], [349.23, 0.5], [392.00, 0.5], [349.23, 1.0]
+    ];
+
+    let time = audioCtx.currentTime + 0.05;
+    notes.forEach(([freq, dur]) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(0.22, time + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + dur + 0.02);
+      time += dur + 0.04;
+    });
+
+    setTimeout(() => {
+      if (bgPlayer && bgPlayer.setVolume && !isMuted) bgPlayer.setVolume(75);
+    }, (time - audioCtx.currentTime) * 1000);
+  }
+
+  /* ================= SCREEN 1: PIN LOGIC (2512) ================= */
+  const CORRECT_PIN = '2512';
+  let enteredPin = '';
+
+  function updatePinUI() {
+    for (let i = 0; i < 4; i++) {
+      const box = document.getElementById(`box-${i}`);
+      box.textContent = enteredPin[i] || '';
+      box.classList.toggle('filled', i < enteredPin.length);
+      box.classList.toggle('active-box', i === enteredPin.length);
+    }
+  }
+
+  document.querySelectorAll('.key[data-num]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (enteredPin.length >= 4) return;
+      enteredPin += btn.dataset.num;
+      updatePinUI();
+
+      if (enteredPin.length === 4) {
+        if (enteredPin === CORRECT_PIN) {
+          startBgMusic();
+          setTimeout(() => {
+            enteredPin = '';
+            updatePinUI();
+            goToScreen(1);
+          }, 280);
+        } else {
+          const boxes = document.getElementById('pinBoxes');
+          const hint = document.getElementById('pinHint');
+          boxes.classList.add('shake');
+          hint.textContent = 'Wrong PIN! Hint: Try 2512 😉';
+          hint.style.color = '#d9385a';
+          setTimeout(() => {
+            boxes.classList.remove('shake');
+            enteredPin = '';
+            updatePinUI();
+          }, 480);
+        }
+      }
+    });
+  });
+
+  document.getElementById('clearKey').addEventListener('click', () => {
+    enteredPin = '';
+    updatePinUI();
+  });
+
+  document.getElementById('delKey').addEventListener('click', () => {
+    enteredPin = enteredPin.slice(0, -1);
+    updatePinUI();
+  });
+
+  /* ================= SCREEN 2: 3D HEART + BOW & ARROW ================= */
+  let bowAnimId = null;
+
+  function initBowGame() {
+    const canvas = document.getElementById('bowCanvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const W = rect.width;
+    const H = rect.height;
+
+    const heart = { x: W * 0.5, y: H * 0.34, r: 54, scale: 1, velScale: 0 };
+    const bow = { x: W * 0.34, y: H * 0.74, angle: -0.95 };
+    let isDragging = false;
+    let pullVec = { x: 0, y: 0 };
+    let arrow = { x: bow.x, y: bow.y, vx: 0, vy: 0, angle: bow.angle, flying: false, stuck: false };
+    let miniHearts = [];
+
+    const mainHeartPalette = ['#ff9ec4', '#ff2474', '#b80646'];
+
+    function drawArrow(ax, ay, angle) {
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(angle);
+
+      // Wooden shaft
+      ctx.strokeStyle = '#7f4f24';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-28, 0);
+      ctx.lineTo(30, 0);
+      ctx.stroke();
+
+      // Pink fletching feathers
+      ctx.fillStyle = '#ff3b82';
+      ctx.beginPath();
+      ctx.moveTo(-26, 0);
+      ctx.lineTo(-38, -8);
+      ctx.lineTo(-20, -2);
+      ctx.lineTo(-38, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Golden heart arrowhead
+      ctx.save();
+      ctx.translate(32, 0);
+      ctx.rotate(-Math.PI / 2);
+      drawPlumpHeart(ctx, 0, 0, 9, ['#ffe58f', '#ffb703', '#d97706'], false);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawBow() {
+      ctx.save();
+      ctx.translate(bow.x, bow.y);
+      ctx.rotate(bow.angle);
+
+      const pullDist = Math.hypot(pullVec.x, pullVec.y);
+      const stringPull = isDragging ? -Math.min(pullDist * 0.48, 46) : 0;
+
+      // Dotted trajectory guide when pulling
+      if (isDragging && pullDist > 10) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(217, 30, 91, 0.35)';
+        ctx.setLineDash([4, 6]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(35, 0);
+        ctx.lineTo(240, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Elastic Bowstring
+      ctx.strokeStyle = 'rgba(120, 70, 60, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -52);
+      ctx.lineTo(stringPull, 0);
+      ctx.lineTo(0, 52);
+      ctx.stroke();
+
+      // Curved Wooden Bow Limbs
+      ctx.strokeStyle = '#7f4f24';
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -52);
+      ctx.quadraticCurveTo(28, 0, 0, 52);
+      ctx.stroke();
+
+      // Leather Center Grip
+      ctx.strokeStyle = '#3b1f0e';
+      ctx.lineWidth = 7.5;
+      ctx.beginPath();
+      ctx.moveTo(13, -8);
+      ctx.lineTo(13, 8);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX - r.left, y: t.clientY - r.top };
+    }
+
+    function onStart(e) {
+      if (arrow.flying || arrow.stuck) return;
+      isDragging = true;
+      const p = getPos(e);
+      pullVec = { x: p.x - bow.x, y: p.y - bow.y };
+    }
+
+    function onMove(e) {
+      if (!isDragging) return;
+      e.preventDefault();
+      const p = getPos(e);
+      pullVec = { x: p.x - bow.x, y: p.y - bow.y };
+      const dist = Math.hypot(pullVec.x, pullVec.y);
+      if (dist > 8) {
+        const dragAngle = Math.atan2(-pullVec.y, -pullVec.x);
+        const idealAngle = Math.atan2(heart.y - bow.y, heart.x - bow.x);
+        bow.angle = dragAngle * 0.4 + idealAngle * 0.6;
+      }
+    }
+
+    function onEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      arrow.flying = true;
+      arrow.x = bow.x;
+      arrow.y = bow.y;
+      const targetAngle = Math.atan2(heart.y - bow.y, heart.x - bow.x);
+      arrow.angle = targetAngle;
+      const speed = 16;
+      arrow.vx = Math.cos(targetAngle) * speed;
+      arrow.vy = Math.sin(targetAngle) * speed;
+      pullVec = { x: 0, y: 0 };
+    }
+
+    canvas.onmousedown = onStart;
+    canvas.onmousemove = onMove;
+    window.onmouseup = onEnd;
+    canvas.ontouchstart = onStart;
+    canvas.ontouchmove = onMove;
+    canvas.ontouchend = onEnd;
+
+    let pulse = 0;
+    if (bowAnimId) cancelAnimationFrame(bowAnimId);
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      pulse += 0.055;
+      const beat = 1 + Math.sin(pulse) * 0.045;
+
+      // Soft warm pink halo behind 3D heart
+      const rad = ctx.createRadialGradient(heart.x, heart.y, 12, heart.x, heart.y, 145);
+      rad.addColorStop(0, 'rgba(255, 65, 130, 0.36)');
+      rad.addColorStop(1, 'rgba(255, 65, 130, 0)');
+      ctx.fillStyle = rad;
+      ctx.beginPath();
+      ctx.arc(heart.x, heart.y, 145, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Spring physics for heart wobble when hit
+      const springForce = (1 - heart.scale) * 0.18;
+      heart.velScale = (heart.velScale + springForce) * 0.82;
+      heart.scale += heart.velScale;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(217, 20, 88, 0.42)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      drawPlumpHeart(ctx, heart.x, heart.y, heart.r * beat * heart.scale, mainHeartPalette, true);
+      ctx.restore();
+
+      if (arrow.flying) {
+        arrow.x += arrow.vx;
+        arrow.y += arrow.vy;
+        const d = Math.hypot(arrow.x - heart.x, arrow.y - heart.y);
+        if (d < 30) {
+          arrow.flying = false;
+          arrow.stuck = true;
+          heart.velScale = 0.16;
+          playPopSound();
+          for (let i = 0; i < 22; i++) {
+            miniHearts.push({
+              x: heart.x,
+              y: heart.y,
+              vx: (Math.random() - 0.5) * 8,
+              vy: -1.5 - Math.random() * 6,
+              size: 7 + Math.random() * 7,
+              palette: i % 3 === 0 ? ['#ffe58f', '#ffb703', '#d97706'] : mainHeartPalette,
+              alpha: 1
+            });
+          }
+          setTimeout(() => {
+            if (currentStep === 1) goToScreen(2);
+          }, 950);
+        }
+      }
+
+      miniHearts.forEach(mh => {
+        mh.x += mh.vx;
+        mh.y += mh.vy;
+        mh.vy += 0.14;
+        mh.alpha -= 0.015;
+        if (mh.alpha > 0) {
+          ctx.save();
+          ctx.globalAlpha = mh.alpha;
+          drawPlumpHeart(ctx, mh.x, mh.y, mh.size, mh.palette, false);
+          ctx.restore();
+        }
+      });
+
+      drawBow();
+      if (!arrow.flying && !arrow.stuck) {
+        const pullOffset = isDragging ? -Math.min(Math.hypot(pullVec.x, pullVec.y) * 0.48, 46) : 0;
+        const ax = bow.x + Math.cos(bow.angle) * pullOffset;
+        const ay = bow.y + Math.sin(bow.angle) * pullOffset;
+        drawArrow(ax, ay, bow.angle);
+      } else {
+        drawArrow(arrow.x, arrow.y, arrow.angle);
+      }
+
+      if (currentStep === 1) {
+        bowAnimId = requestAnimationFrame(loop);
+      }
+    }
+    loop();
+  }
+
+  /* ================= SCREEN 3 CLICK SKIP ================= */
+  document.getElementById('wishCard').addEventListener('click', () => {
+    goToScreen(3);
+  });
+
+  /* ================= SCREEN 4: 3D PLUMP HEART TREE ================= */
+  let treeAnimId = null;
+
+  function startHeartTree() {
+    const canvas = document.getElementById('treeCanvas');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('treeOverlay');
+    const tapHint = document.getElementById('treeTapHint');
+
+    overlay.classList.remove('revealed');
+    tapHint.classList.remove('show');
+
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const W = rect.width;
+    const H = rect.height;
+
+    const trunkBaseX = W * 0.5;
+    const trunkBaseY = H;
+    const trunkTopY = H * 0.51;
+
+    const palettes = [
+      ['#ff9ec4', '#ff2a7a', '#bd0b4c'],
+      ['#ffb8d2', '#ff5c97', '#cc1b5c'],
+      ['#ffe29a', '#ffb703', '#d97706'],
+      ['#ffc49b', '#ff8c42', '#cc4b00']
+    ];
+
+    const leaves = [];
+    for (let i = 0; i < 185; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const r = Math.pow(Math.random(), 0.52);
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      const scale = (W * 0.35) / 16;
+
+      leaves.push({
+        x: trunkBaseX + hx * scale * r,
+        y: H * 0.34 + hy * scale * r,
+        targetSize: 8.5 + Math.random() * 8.5,
+        currentSize: 0,
+        delay: 0.32 + Math.random() * 0.55,
+        palette: palettes[Math.floor(Math.random() * palettes.length)],
+        rot: (Math.random() - 0.5) * 0.65
+      });
+    }
+
+    let progress = 0;
+    if (treeAnimId) cancelAnimationFrame(treeAnimId);
+
+    function renderTree() {
+      ctx.clearRect(0, 0, W, H);
+      progress = Math.min(progress + 0.013, 1.2);
+
+      // Sunburst rays
+      ctx.save();
+      ctx.translate(trunkBaseX, H * 0.34);
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-18, -320);
+        ctx.lineTo(18, -320);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Trunk growth
+      const trunkP = Math.min(progress / 0.34, 1);
+      const currTopY = trunkBaseY - (trunkBaseY - trunkTopY) * trunkP;
+      ctx.strokeStyle = '#5c333b';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 8.5;
+      ctx.beginPath();
+      ctx.moveTo(trunkBaseX, trunkBaseY);
+      ctx.lineTo(trunkBaseX, currTopY);
+      ctx.stroke();
+
+      // Branches
+      if (progress > 0.26) {
+        const bP = Math.min((progress - 0.26) / 0.24, 1);
+        ctx.lineWidth = 4.5;
+        const branches = [
+          [-78, -118], [78, -118], [-46, -148], [46, -148], [0, -138]
+        ];
+        branches.forEach(([dx, dy]) => {
+          ctx.beginPath();
+          ctx.moveTo(trunkBaseX, trunkTopY + 12);
+          ctx.lineTo(trunkBaseX + dx * bP, trunkTopY + dy * bP);
+          ctx.stroke();
+        });
+      }
+
+      // Blooming 3D Plump Hearts
+      leaves.forEach(lf => {
+        if (progress > lf.delay) {
+          lf.currentSize += (lf.targetSize - lf.currentSize) * 0.15;
+          if (lf.currentSize > 0.4) {
+            ctx.save();
+            ctx.translate(lf.x, lf.y);
+            ctx.rotate(lf.rot);
+            drawPlumpHeart(ctx, 0, 0, lf.currentSize, lf.palette, true);
+            ctx.restore();
+          }
+        }
+      });
+
+      if (progress >= 0.85 && !overlay.classList.contains('revealed')) {
+        overlay.classList.add('revealed');
+        tapHint.classList.add('show');
+      }
+
+      if (currentStep === 3) {
+        treeAnimId = requestAnimationFrame(renderTree);
+      }
+    }
+    renderTree();
+  }
+
+  document.getElementById('screen-tree').addEventListener('click', () => {
+    goToScreen(4);
+  });
+
+  /* ================= SCREEN 5: CAKE BAKING + KNIFE CUTTING ================= */
+  let cakeAnimId = null;
+
+  function startCakeSequence() {
+    const canvas = document.getElementById('cakeCanvas');
+    const ctx = canvas.getContext('2d');
+    const bdayTextEl = document.getElementById('cakeBdayText');
+    const subtextEl = document.getElementById('cakeSubtext');
+    const cutInstrEl = document.getElementById('cutInstruction');
+
+    bdayTextEl.textContent = '';
+    subtextEl.style.display = 'block';
+    subtextEl.textContent = 'Baking something sweet...';
+    cutInstrEl.style.display = 'none';
+
+    let phase = 'baking';
+    let bakeProgress = 0;
+    let sliceOffset = 0;
+    let knifeX = 235;
+    let knifeY = 95;
+    let isSwipingKnife = false;
+    let swipeProgress = 0;
+
+    const fullText = 'Happy Birthday, Anjjali! ✨';
+    let typedChars = 0;
+
+    function getPointer(e) {
+      const r = canvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX - r.left, y: t.clientY - r.top };
+    }
+
+    canvas.onmousedown = (e) => {
+      if (phase !== 'readyToCut') return;
+      isSwipingKnife = true;
+      const p = getPointer(e);
+      knifeX = p.x;
+      knifeY = p.y;
+    };
+
+    canvas.ontouchstart = (e) => {
+      if (phase !== 'readyToCut') return;
+      isSwipingKnife = true;
+      const p = getPointer(e);
+      knifeX = p.x;
+      knifeY = p.y;
+    };
+
+    function handleSwipe(e) {
+      if (!isSwipingKnife || phase !== 'readyToCut') return;
+      e.preventDefault();
+      const p = getPointer(e);
+      knifeX = p.x;
+      knifeY = p.y;
+
+      if (p.x > 65 && p.x < 215 && p.y > 110 && p.y < 230) {
+        swipeProgress += 0.08;
+        if (swipeProgress >= 0.45) {
+          phase = 'cutDone';
+          isSwipingKnife = false;
+          cutInstrEl.style.display = 'none';
+          subtextEl.style.display = 'block';
+          subtextEl.textContent = 'Yay! Cake is cut! 🎉';
+          playHappyBirthdayMelody();
+          spawnConfettiBurst(60);
+          setTimeout(() => {
+            if (currentStep === 4) goToScreen(5);
+          }, 4200);
+        }
+      }
+    }
+
+    canvas.onmousemove = handleSwipe;
+    canvas.ontouchmove = handleSwipe;
+    window.onmouseup = () => { isSwipingKnife = false; };
+    canvas.ontouchend = () => { isSwipingKnife = false; };
+
+    function drawKnife(kx, ky) {
+      ctx.save();
+      ctx.translate(kx, ky);
+      ctx.rotate(-0.55);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(-48, -5);
+      ctx.lineTo(10, -5);
+      ctx.lineTo(10, 6);
+      ctx.quadraticCurveTo(-25, 8, -48, -5);
+      ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(10, -6, 32, 12);
+      ctx.restore();
+    }
+
+    if (cakeAnimId) cancelAnimationFrame(cakeAnimId);
+    let frame = 0;
+
+    function renderCake() {
+      ctx.clearRect(0, 0, 280, 270);
+      frame++;
+      bakeProgress = Math.min(bakeProgress + 0.018, 1);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(45, 226, 190, 7, 4);
+      ctx.fill();
+
+      const layerHeights = [22, 22, 22];
+      const layerColors = ['#f472b6', '#f9a8d4', '#f472b6'];
+      layerHeights.forEach((lh, idx) => {
+        const appear = Math.max(0, Math.min((bakeProgress - idx * 0.18) * 3, 1));
+        if (appear <= 0) return;
+        const yPos = 226 - (idx + 1) * lh;
+        ctx.fillStyle = layerColors[idx];
+
+        if (phase === 'cutDone') {
+          sliceOffset += (14 - sliceOffset) * 0.08;
+          ctx.beginPath();
+          ctx.roundRect(68 - sliceOffset * 0.4, yPos, 70, lh, [idx === 2 ? 8 : 2, 0, 0, 2]);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.roundRect(142 + sliceOffset, yPos + 3, 70, lh, [0, idx === 2 ? 8 : 2, 2, 0]);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.roundRect(68, yPos, 144 * appear, lh, idx === 2 ? [10, 10, 2, 2] : 2);
+          ctx.fill();
+        }
+      });
+
+      if (bakeProgress > 0.55) {
+        const dripP = Math.min((bakeProgress - 0.55) / 0.25, 1);
+        ctx.fillStyle = '#ffffff';
+        const shift = phase === 'cutDone' ? sliceOffset * 0.4 : 0;
+        ctx.beginPath();
+        ctx.roundRect(66 - shift, 158, 148, 14 * dripP, 8);
+        ctx.fill();
+
+        const drips = [78, 102, 132, 165, 192];
+        drips.forEach((dx, i) => {
+          const dLen = (14 + (i % 2) * 10) * dripP;
+          ctx.beginPath();
+          ctx.roundRect(dx, 166, 9, dLen, 5);
+          ctx.fill();
+        });
+      }
+
+      if (bakeProgress > 0.78) {
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(136, 114, 8, 44);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillRect(136, 124, 8, 5);
+        ctx.fillRect(136, 138, 8, 5);
+
+        const flick = Math.sin(frame * 0.25) * 2;
+        const grad = ctx.createRadialGradient(140, 104, 2, 140, 104, 18);
+        grad.addColorStop(0, '#fff');
+        grad.addColorStop(0.4, '#fbbf24');
+        grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(140 + flick * 0.4, 104, 16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (bakeProgress >= 1 && phase === 'baking') {
+        phase = 'readyToCut';
+        subtextEl.style.display = 'none';
+        cutInstrEl.style.display = 'inline-flex';
+      }
+
+      if (phase === 'readyToCut') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(140, 152);
+        ctx.lineTo(140, 228);
+        ctx.stroke();
+        ctx.restore();
+
+        const drawX = isSwipingKnife ? knifeX : 215 + Math.sin(frame * 0.08) * 14;
+        const drawY = isSwipingKnife ? knifeY : 135;
+        drawKnife(drawX, drawY);
+      }
+
+      if (phase === 'cutDone' && frame % 3 === 0 && typedChars < fullText.length) {
+        typedChars++;
+        bdayTextEl.textContent = fullText.slice(0, typedChars);
+      }
+
+      if (currentStep === 4) {
+        cakeAnimId = requestAnimationFrame(renderCake);
+      }
+    }
+    renderCake();
+  }
+
+  /* ================= SCREEN 6: BALLOON ENTRANCE + POPPING ================= */
+  let poppedCount = 0;
+
+  function triggerBalloonsEntrance() {
+    poppedCount = 0;
+    const wraps = document.querySelectorAll('.balloon-wrap');
+    wraps.forEach((w, idx) => {
+      w.classList.remove('popped', 'entered');
+      w.style.animationDelay = '0s';
+      setTimeout(() => {
+        w.style.animationDelay = `${idx * 0.13}s`;
+        w.classList.add('entered');
+      }, 40);
+    });
+    document.querySelectorAll('.reason-card').forEach(c => c.classList.remove('unlocked'));
+  }
+
+  document.querySelectorAll('.balloon-wrap').forEach(wrap => {
+    wrap.addEventListener('click', () => {
+      if (wrap.classList.contains('popped')) return;
+      const idx = wrap.dataset.idx;
+      wrap.classList.add('popped');
+      playPopSound();
+      spawnConfettiBurst(22);
+
+      const card = document.querySelector(`.reason-card[data-idx="${idx}"]`);
+      if (card) card.classList.add('unlocked');
+
+      poppedCount++;
+      if (poppedCount === 5) {
+        setTimeout(() => {
+          if (currentStep === 5) goToScreen(6);
+        }, 1600);
+      }
+    });
+  });
+
+  /* ================= SCREEN 7 & 8: ENVELOPE & NOTE ================= */
+  const envelopeBox = document.getElementById('envelopeBox');
+  envelopeBox.addEventListener('click', () => {
+    if (envelopeBox.classList.contains('opened')) return;
+    envelopeBox.classList.add('opened');
+    playPopSound();
+    spawnConfettiBurst(28);
+    setTimeout(() => {
+      if (currentStep === 6) goToScreen(7);
+    }, 950);
+  });
+
+  document.getElementById('noteContinueBtn').addEventListener('click', () => {
+    goToScreen(8);
+  });
+
+  /* ================= SCREEN 9 & 10: PHOTO & DIRECT VIDEO ================= */
+  document.getElementById('toFinaleBtn').addEventListener('click', () => {
+    goToScreen(9);
+  });
+
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    goToScreen(0);
+  });
+
+  /* ================= AMBIENT PARTICLES & CONFETTI ================= */
+  const starCanvas = document.getElementById('starCanvas');
+  const sCtx = starCanvas.getContext('2d');
+  let particles = [];
+
+  function resizeStarCanvas() {
+    starCanvas.width = starCanvas.offsetWidth;
+    starCanvas.height = starCanvas.offsetHeight;
+  }
+  window.addEventListener('resize', resizeStarCanvas);
+  resizeStarCanvas();
+
+  for (let i = 0; i < 36; i++) {
+    particles.push({
+      x: Math.random() * starCanvas.width,
+      y: Math.random() * starCanvas.height,
+      r: 1 + Math.random() * 2,
+      vy: -0.2 - Math.random() * 0.4,
+      confetti: false,
+      color: 'rgba(255,255,255,0.35)'
+    });
+  }
+
+  function spawnConfettiBurst(count) {
+    const palette = ['#ff4d8d', '#ffbe0b', '#06d6a0', '#4cc9f0', '#ff9f1c', '#c77dff'];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: starCanvas.width * (0.15 + Math.random() * 0.7),
+        y: starCanvas.height * 0.25,
+        vx: (Math.random() - 0.5) * 6.5,
+        vy: -2.5 - Math.random() * 4.5,
+        r: 4 + Math.random() * 4,
+        confetti: true,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        life: 145
+      });
+    }
+  }
+
+  function animateParticles() {
+    sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+    particles.forEach((p, idx) => {
+      if (p.confetti) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life--;
+        sCtx.fillStyle = p.color;
+        sCtx.fillRect(p.x, p.y, p.r, p.r * 0.65);
+        if (p.life <= 0) particles.splice(idx, 1);
+      } else {
+        p.y += p.vy;
+        if (p.y < 0) p.y = starCanvas.height;
+        sCtx.fillStyle = p.color;
+        sCtx.beginPath();
+        sCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        sCtx.fill();
+      }
+    });
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+</script>
+
+</body>
+</html>
